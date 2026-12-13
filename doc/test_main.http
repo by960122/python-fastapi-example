@@ -1,0 +1,132 @@
+# Test your FastAPI endpoints
+
+GET http://127.0.0.1:8000/
+Accept: application/json
+
+###
+
+GET http://127.0.0.1:8000/hello/User
+Accept: application/json
+
+###
+
+# 查询任务列表(固定返回 init.sql 预置的两条, 统一包在 R 里: code/message/data)
+GET http://127.0.0.1:8000/jobs
+Accept: application/json
+
+###
+
+# 按名称过滤, 查询参数用驼峰 jobName
+GET http://127.0.0.1:8000/jobs?jobName=syncUser
+Accept: application/json
+
+###
+
+# 分页查询: PageResponse[SysJobOut], 分页 meta(total/page_num/page_size/pages)在外层, data 直接是数组
+GET http://127.0.0.1:8000/jobs/page?pageNum=1&pageSize=1
+Accept: application/json
+
+###
+
+# 创建: 驼峰入参 + tags 传逗号分隔字符串(自动转数组)
+POST http://127.0.0.1:8000/jobs
+Content-Type: application/json
+
+{
+  "jobName": "syncOrder",
+  "cron": "0/30 * * * * ?",
+  "enable": 1,
+  "tags": "order,sync"
+}
+
+###
+
+# 创建: 下划线入参 + tags 直接传 JSON 数组(两种风格都兼容)
+POST http://127.0.0.1:8000/jobs
+Content-Type: application/json
+
+{
+  "job_name": "reportDaily",
+  "cron": "0 0 2 * * ?",
+  "enable": true,
+  "tags": ["report", "daily"]
+}
+
+###
+
+# 校验失败示例: cron 段数不对 -> HTTP 422 + {"code":422,"message":"body.cron: ...","data":null}
+POST http://127.0.0.1:8000/jobs
+Content-Type: application/json
+
+{
+  "jobName": "badJob",
+  "cron": "* * *",
+  "tags": "a,b"
+}
+
+###
+
+# 业务失败示例: 与预置任务重名 -> HTTP 409 + {"code":409,"message":"job_name 已存在: syncUser","data":null}
+POST http://127.0.0.1:8000/jobs
+Content-Type: application/json
+
+{
+  "jobName": "syncUser",
+  "cron": "0/10 * * * * ?"
+}
+
+###
+
+# 数据源健康状态: 各节点 healthy/last_ping/last_error
+GET http://127.0.0.1:8000/db/health
+Accept: application/json
+
+###
+
+# 在当前解析节点执行 SELECT 1; 无健康节点时 -> HTTP 503 + {"code":503,"message":"无可用 MySQL 数据源节点","data":null}
+GET http://127.0.0.1:8000/db/ping
+Accept: application/json
+
+###
+
+# people 查询: roles 从 DB 逗号串自动转 list
+GET http://127.0.0.1:8000/people
+Accept: application/json
+
+###
+
+# people join sys_job demo: 映射 PeopleWithJob 行模型
+GET http://127.0.0.1:8000/people/with-job
+Accept: application/json
+
+###
+
+# 按 id 查询; 不存在 -> HTTP 404 包装体
+GET http://127.0.0.1:8000/people/1
+Accept: application/json
+
+###
+
+# 创建 people: roles 传 list, 落库自动转逗号串(CsvListHandler.to_db)
+POST http://127.0.0.1:8000/people
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "age": 20,
+  "roles": ["admin", "ops"]
+}
+
+###
+
+# 创建 people: roles 传逗号串同样兼容, 出参恒为 list
+POST http://127.0.0.1:8000/people
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "age": 3,
+  "roles": "r1,r2"
+}
+
+###

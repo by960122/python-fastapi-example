@@ -1,0 +1,46 @@
+# 公共配置(所有环境共享), 对应 Spring Boot 的 application.yml
+# 环境差异写在 application-{env}.yaml, 由环境变量 APP_ENV 选择, 默认 dev
+# 优先级: 环境变量 > application-{env}.yaml > application.yaml > 代码默认值
+app_name: python-fastapi-example
+
+logging:
+  level: INFO
+  path: logs                # 日志目录, 相对路径基于工程根目录
+  file_name: app.log
+  max_size_kb: 10           # 单文件大小上限, 超过即滚动
+  backup_count: 10          # 滚动文件保留个数
+  retention_days: 0         # 滚动文件保留天数, 0=不启用(仅按个数保留)
+  format: text              # text=Java风格文本, json=JSON行
+  compress: true            # 滚动文件是否 gzip 压缩(.gz)
+
+# 动态定时任务(APScheduler): 周期拉取 sys_job 对账本地调度
+scheduler:
+  refresh_interval: 10      # sys_job 拉取周期(秒), enable=0 停, cron 变更即改
+  lock_at_most_for: 60      # 任务执行分布式锁最长持有(秒), 持锁实例宕机后自动失效
+
+# MySQL 主备数据源: 键名即数据源名, 可任意增删(master/slave/backup...)
+# 密码等敏感项建议用环境变量覆盖, 如 MYSQL__MASTER__PASSWORD, 不要提交真实凭据
+mysql:
+  primary: master           # 默认主节点(写/默认路由优先)
+  ping_interval: 5          # 后台探活周期(秒)
+  ping_timeout: 2           # 探活超时(秒)
+  master:
+    host: 127.0.0.1
+    port: 3306
+    user: root
+    password: By96o122
+    database: mysql_master
+    pool_size: 5
+    max_overflow: 10
+    pool_recycle: 3600
+    connect_timeout: 3
+  slave:
+    host: 127.0.0.1
+    port: 3306
+    user: root
+    password: By96o122
+    database: mysql_slave
+    pool_size: 5
+    max_overflow: 10
+    pool_recycle: 3600
+    connect_timeout: 3

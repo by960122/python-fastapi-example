@@ -1,0 +1,9 @@
+fastapi>=0.168.0
+uvicorn>=0.56.0
+pydantic>=2.14.0
+pydantic-settings>=2.16.0
+structlog>=26.1.0
+PyYAML>=6.0.4
+SQLAlchemy>=2.1.0
+PyMySQL>=1.2.0
+APScheduler>=3.11.0
