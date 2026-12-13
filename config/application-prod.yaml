@@ -1,0 +1,5 @@
+# prod 环境, 启动前设置 APP_ENV=prod
+logging:
+  level: INFO
+  format: json
+  retention_days: 7

@@ -1,0 +1,4 @@
+# dev 环境(默认), 对应 application-dev.yml
+logging:
+  level: DEBUG
+  format: text
